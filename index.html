@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Engine v23 - Full Control</title>
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --bg-dark: #05070a;
+            --bg-app: #0d1117;
+            --card: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --dim: #8b949e;
+            --inject: #10b981;
+            --danger: #ff4444;
+        }
+
+        /* Reset e Base */
+        * { box-sizing: border-box; user-select: none; }
+        body, html { 
+            margin: 0; padding: 0; height: 100%; 
+            background: var(--bg-dark); 
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden; color: var(--text);
+        }
+
+        /* Title Bar */
+        .title-bar {
+            height: 35px; background: #010409;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 15px; border-bottom: 1px solid var(--border);
+        }
+
+        .app-shell { display: flex; height: calc(100vh - 35px); }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px; background: var(--bg-app);
+            border-right: 1px solid var(--border);
+            padding: 15px; display: flex; flex-direction: column;
+        }
+
+        .nav-item {
+            padding: 10px 12px; border-radius: 6px; color: var(--dim);
+            margin-bottom: 5px; cursor: pointer; transition: 0.2s; 
+            font-size: 12px; font-weight: 700; text-transform: uppercase;
+        }
+
+        .nav-item:hover { background: #21262d; color: #fff; }
+        .nav-item.active { background: #30363d; color: var(--primary); border-left: 3px solid var(--primary); }
+
+        /* Content Area */
+        .content-area { flex-grow: 1; padding: 15px; overflow-y: auto; background: #0d1117; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 15px; max-width: 750px; margin-bottom: 15px;
+        }
+        
+        .card h2 { 
+            color: var(--primary); margin: 0 0 12px 0; font-size: 13px; 
+            text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); 
+            padding-bottom: 8px; 
+        }
+
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 6px; font-size: 13px; padding: 8px 12px;
+            border-radius: 6px; background: rgba(255,255,255,0.02);
+            transition: 0.2s;
+        }
+        .setting-row:hover { background: rgba(255,255,255,0.05); }
+
+        /* Checkbox Estilizado */
+        input[type="checkbox"] {
+            appearance: none; 
+            width: 26px; height: 26px; 
+            border: 2px solid var(--border); border-radius: 5px;
+            cursor: pointer; position: relative; transition: 0.2s;
+            background: #010409; flex-shrink: 0;
+        }
+        input[type="checkbox"]:checked { background: var(--inject); border-color: var(--inject); }
+        input[type="checkbox"]:checked::after {
+            content: '✔'; position: absolute; color: #000;
+            font-size: 18px; left: 4px; top: -2px; font-weight: 900;
+        }
+
+        .box-critical { border-left: 3px solid var(--danger); }
+
+        /* Botão Injetar */
+        .btn-inject {
+            background: var(--inject); color: #000; border: none;
+            padding: 15px; border-radius: 8px; cursor: pointer;
+            font-weight: 800; text-transform: uppercase; width: 100%;
+            font-size: 13px; margin-top: 5px; transition: 0.2s;
+        }
+        .btn-inject:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-inject:active { transform: translateY(0px); }
+        .btn-inject:disabled { background: #2d333b; color: #57606a; cursor: not-allowed; }
+
+        /* Terminal */
+        .terminal {
+            background: #000; border-radius: 8px; padding: 12px;
+            font-family: 'Consolas', monospace; font-size: 12px;
+            color: #4ade80; height: 130px; overflow-y: auto; border: 1px solid #1e293b;
+            line-height: 1.5;
+        }
+
+        /* Barra de Progresso */
+        .progress-container {
+            width: 100%; background: #21262d; height: 4px; 
+            border-radius: 2px; margin-top: 10px; display: none;
+        }
+        .progress-bar {
+            width: 0%; height: 100%; background: var(--inject);
+            border-radius: 2px; transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title-bar">
+        <span style="font-size: 10px; color: var(--dim); font-weight: bold;">ENGINE_v23_ULTIMATE</span>
+        <div style="display:flex; gap: 6px;">
+            <div style="width:8px; height:8px; background:#27c93f; border-radius:50%"></div>
+            <div style="width:8px; height:8px; background:#ffbd2e; border-radius:50%"></div>
+            <div style="width:8px; height:8px; background:#ff5f56; border-radius:50%"></div>
+        </div>
+    </div>
+
+    <div class="app-shell">
+        <div class="sidebar">
+            <div class="nav-item active" data-tab="mira">🎯 Auxílio Mira</div>
+            <div class="nav-item" data-tab="tela">🖥️ Tela & Visual</div>
+            <div class="nav-item" data-tab="sensibilidade">🖱️ Sensibilidade</div>
+            <div class="nav-item" data-tab="seguranca">🛡️ Segurança</div>
+            
+            <div style="margin-top: auto; padding-bottom: 30px;">
+                <div class="progress-container" id="pContainer">
+                    <div class="progress-bar" id="pBar"></div>
+                </div>
+                <button class="btn-inject" id="mainBtn" onclick="inject()">INJETAR TUDO</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="mira" class="tab-content active">
+                <div class="card">
+                    <h2>Targeting & Aim Assist</h2>
+                    <div class="setting-row box-critical"><label>Auto-Lock Cabeça</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Suavização de Movimento (Smooth)</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>FOV Dinâmico de Captura</label><input type="checkbox"></div>
+                    <div class="setting-row"><label>Priorizar Alvos Próximos</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Compensação de Bullet Drop</label><input type="checkbox"></div>
+                </div>
+            </div>
+
+            <div id="tela" class="tab-content">
+                <div class="card">
+                    <h2>Screen & FPS Optimization</h2>
+                    <div class="setting-row"><label>Remover Sombras Estáticas</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Otimizar Partículas/Fumaça</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Brilho Inteligente (No-Dark)</label><input type="checkbox"></div>
+                    <div class="setting-row"><label>Forçar Modo Performance GPU</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Limpar Memória de Vídeo (VRAM)</label><input type="checkbox"></div>
+                    <div class="setting-row"><label>Reduzir Renderização de Distância</label><input type="checkbox"></div>
+                </div>
+            </div>
+
+            <div id="sensibilidade" class="tab-content">
+                <div class="card">
+                    <h2>Input & Mouse Data</h2>
+                    <div class="setting-row"><label>Anti-Recoil (Controle de Recuo)</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Ajuste de DPI Estável</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Filtro de Tremor de Mão</label><input type="checkbox"></div>
+                    <div class="setting-row"><label>Aceleração de Resposta de Clique</label><input type="checkbox" checked></div>
+                </div>
+            </div>
+
+            <div id="seguranca" class="tab-content">
+                <div class="card">
+                    <h2>Advanced Protection</h2>
+                    <div class="setting-row box-critical"><label>Ocultar Processo do Task Manager</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Limpeza Automática de Logs (Trace)</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Mudança de HWID ao Iniciar</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Proteção de Memória Read-Only</label><input type="checkbox"></div>
+                    <div class="setting-row"><label>Auto-Close em Varredura de Pasta</label><input type="checkbox" checked></div>
+                    <div class="setting-row"><label>Bypass Kernel Level 0</label><input type="checkbox" checked></div>
+                </div>
+            </div>
+
+            <div class="terminal" id="console">
+                [SYSTEM]: Painel v23 carregado com sucesso.<br>
+                [WAITING]: Aguardando seleção de parâmetros...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Troca de Tabs
+        const navItems = document.querySelectorAll('.nav-item');
+        const contents = document.querySelectorAll('.tab-content');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-tab');
+                
+                navItems.forEach(i => i.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+                
+                item.classList.add('active');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // Função de Injeção Simulada
+        function inject() {
+            const btn = document.getElementById('mainBtn');
+            const consoleBox = document.getElementById('console');
+            const pBar = document.getElementById('pBar');
+            const pContainer = document.getElementById('pContainer');
+            
+            // Desabilita UI durante processo
+            btn.disabled = true;
+            pContainer.style.display = 'block';
+            consoleBox.innerHTML = "[SYSTEM]: Verificando integridade dos arquivos...";
+            
+            let progress = 0;
+            const steps = [
+                "Buscando processo do jogo...",
+                "Injetando módulos de memória...",
+                "Bypassing Kernel Protection...",
+                "Limpando logs de sistema...",
+                "Aplicando patches visuais...",
+                "Finalizando sincronização neural..."
+            ];
+
+            const interval = setInterval(() => {
+                progress += 2;
+                pBar.style.width = progress + "%";
+
+                if (progress % 16 === 0) {
+                    const stepText = steps[Math.floor(progress / 18)];
+                    if (stepText) {
+                        consoleBox.innerHTML += `<br>[INFO]: ${stepText}`;
+                        consoleBox.scrollTop = consoleBox.scrollHeight;
+                    }
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        consoleBox.innerHTML += `<br><span style="color:#10b981; font-weight:bold;">[SUCCESS]: ENGINE ATIVADA COM SUCESSO!</span>`;
+                        consoleBox.scrollTop = consoleBox.scrollHeight;
+                        btn.disabled = false;
+                        pContainer.style.display = 'none';
+                        pBar.style.width = '0%';
+                    }, 500);
+                }
+            }, 50);
+        }
+    </script>
+</body>
+</html>
